@@ -40,6 +40,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const links = [
     { href: "/admin/products", label: "Products" },
     { href: "/admin/categories", label: "Categories" },
+    { href: "/admin/orders", label: "Orders" },
   ];
 
   return (

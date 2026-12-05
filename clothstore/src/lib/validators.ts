@@ -35,6 +35,9 @@ export const orderInput = z.object({
     .max(50),
 });
 
-export const orderStatusInput = z.object({
-  status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]),
-});
+export const orderUpdateInput = z
+  .object({
+    status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]).optional(),
+    paymentStatus: z.enum(["UNPAID", "COD", "PAID"]).optional(),
+  })
+  .refine((d) => d.status || d.paymentStatus, { message: "Nothing to update" });

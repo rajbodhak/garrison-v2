@@ -20,6 +20,12 @@ enum OrderStatus {
   CANCELLED
 }
 
+enum PaymentStatus {
+  UNPAID
+  COD
+  PAID
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String?
@@ -118,6 +124,9 @@ model Order {
   createdAt     DateTime    @default(now())
   confirmedAt   DateTime?
   confirmedById String?
+
+  paymentStatus PaymentStatus @default(UNPAID)
+  paidAt        DateTime?
 
   items OrderItem[]
 
