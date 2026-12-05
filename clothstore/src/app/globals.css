@@ -1,13 +1,14 @@
 @import "tailwindcss";
 
+/* ===== THEME: change colours/fonts here only ===== */
 :root {
-  --paper: #fffbf3;
-  --surface: #ffffff;
-  --ink: #280d0a;
-  --soft: #6b5450;
-  --line: #eadfce;
-  --black: #000000;
-  --accent: #b00e0c;
+  --paper: #fffbf3; /* page background */
+  --surface: #ffffff; /* cards, inputs */
+  --ink: #280d0a; /* main text */
+  --soft: #6b5450; /* secondary text */
+  --line: #eadfce; /* borders, placeholders */
+  --black: #000000; /* primary buttons, footer */
+  --accent: #b00e0c; /* highlights: sale, cart count, WhatsApp button */
 }
 
 @theme inline {
@@ -18,9 +19,12 @@
   --color-line: var(--line);
   --color-black: var(--black);
   --color-accent: var(--accent);
+  --font-heading: var(--font-heading-src), Georgia, serif;
+  --font-body: var(--font-body-src), system-ui, sans-serif;
 }
 
 body {
   background: var(--paper);
   color: var(--ink);
+  overflow-x: clip;
 }

@@ -146,3 +146,11 @@ model OrderItem {
   qty       Int
   image     String?
 }
+
+model HeroImage {
+  id        String   @id @default(cuid())
+  url       String
+  alt       String   @default("")
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+}
