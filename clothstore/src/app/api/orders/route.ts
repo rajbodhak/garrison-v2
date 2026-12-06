@@ -28,6 +28,22 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   const { items, customerName, customerPhone, note } = parsed.data;
 
+  // Anti-spam: at most 3 orders in 10 minutes, and at most 5 orders waiting for confirmation
+  const since = new Date(Date.now() - 10 * 60 * 1000);
+  const [recent, waiting] = await Promise.all([
+    prisma.order.count({ where: { userId: g.user.id, createdAt: { gte: since } } }),
+    prisma.order.count({ where: { userId: g.user.id, status: "PENDING" } }),
+  ]);
+  if (recent >= 3) {
+    return NextResponse.json({ error: "Too many orders in a short time. Please wait a few minutes." }, { status: 429 });
+  }
+  if (waiting >= 5) {
+    return NextResponse.json(
+      { error: "You already have several orders waiting for confirmation. Please wait for the shop to confirm them." },
+      { status: 429 }
+    );
+  }
+
   const ids = [...new Set(items.map((i) => i.productId))];
   const products = await prisma.product.findMany({ where: { id: { in: ids }, isActive: true } });
   const byId = new Map(products.map((p) => [p.id, p]));

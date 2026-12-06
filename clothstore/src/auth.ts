@@ -10,12 +10,10 @@ declare module "next-auth" {
     user: { id: string; role: Role } & DefaultSession["user"];
   }
 }
-declare module "next-auth/jwt" {
-  interface JWT {
-    id?: string;
-    role?: Role;
-  }
-}
+
+// The login token carries our own two fields. Typed here with a small local type,
+// so the build does not depend on how the auth library exposes its JWT type.
+type AppToken = { id?: string; role?: Role };
 
 const adminEmails = (process.env.ADMIN_EMAILS ?? "")
   .split(",")
@@ -28,11 +26,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google],
   callbacks: {
     async jwt({ token, user }) {
-      if (user?.id) token.id = user.id;
+      const t = token as unknown as AppToken;
+      if (user?.id) t.id = user.id;
 
-      if (token.id) {
+      if (t.id) {
         let dbUser = await prisma.user.findUnique({
-          where: { id: token.id },
+          where: { id: t.id },
           select: { role: true, email: true },
         });
         // auto-promote emails listed in ADMIN_EMAILS
@@ -42,18 +41,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           dbUser.role !== "ADMIN"
         ) {
           dbUser = await prisma.user.update({
-            where: { id: token.id },
+            where: { id: t.id },
             data: { role: "ADMIN" },
             select: { role: true, email: true },
           });
         }
-        token.role = dbUser?.role ?? "CUSTOMER";
+        t.role = dbUser?.role ?? "CUSTOMER";
       }
       return token;
     },
     session({ session, token }) {
-      session.user.id = token.id as string;
-      session.user.role = token.role ?? "CUSTOMER";
+      const t = token as unknown as AppToken;
+      session.user.id = t.id as string;
+      session.user.role = t.role ?? "CUSTOMER";
       return session;
     },
   },
