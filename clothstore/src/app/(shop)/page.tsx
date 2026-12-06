@@ -3,6 +3,7 @@ import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import ProductCard from "@/components/shop/ProductCard";
 import Hero, { type HeroImage, type HeroRow } from "@/components/shop/Hero";
+import { shop } from "@/lib/shop";
 
 export const revalidate = 60; // refresh at most once a minute after admin changes
 
@@ -64,7 +65,8 @@ export default async function HomePage() {
   const tiles = cats.map((c, i) => ({
     slug: c.slug,
     name: c.name,
-    image: catProducts[i]?.images[0] ?? null,
+    // your own photo from shop.categoryImages if set, otherwise the newest product photo
+    image: shop.categoryImages[c.slug] ?? catProducts[i]?.images[0] ?? null,
   }));
 
   const latest = await prisma.product.findMany({

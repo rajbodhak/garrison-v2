@@ -38,6 +38,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   // Add { href: "/admin/orders", label: "Orders" } on Day 4
   const links = [
+    { href: "/admin/hero", label: "Home banner" },
     { href: "/admin/products", label: "Products" },
     { href: "/admin/categories", label: "Categories" },
     { href: "/admin/orders", label: "Orders" },
@@ -48,7 +49,13 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-10 border-b bg-white">
         <nav className="mx-auto flex max-w-5xl items-center gap-2 overflow-x-auto p-3">
           <span className="mr-2 font-semibold">Shop Admin</span>
-          {links.map((l) => (
+            <Link
+              href="/"
+              className="whitespace-nowrap rounded-full border border-gray-300 px-4 py-2 text-sm"
+            >
+              ← View shop
+            </Link>
+            {links.map((l) => (
             <Link
               key={l.href}
               href={l.href}
