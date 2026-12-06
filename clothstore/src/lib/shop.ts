@@ -13,6 +13,7 @@ export const shop = {
   women: "/categories/women-category-tile.webp",
   kids: "/categories/kids-category-tile.webp",
 } as Record<string, string>,
+  
 };
 
 

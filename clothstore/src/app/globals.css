@@ -28,3 +28,28 @@ body {
   color: var(--ink);
   overflow-x: clip;
 }
+
+/* loading screen animations */
+@keyframes pre-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes pre-word {
+  from {
+    opacity: 0;
+    letter-spacing: 0.6em;
+  }
+  to {
+    opacity: 1;
+    letter-spacing: 0.2em;
+  }
+}
+@keyframes pre-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
