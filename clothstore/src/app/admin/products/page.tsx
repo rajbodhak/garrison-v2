@@ -46,6 +46,17 @@ export default function AdminProducts() {
     else alert("Could not update. Please try again.");
   }
 
+  async function remove(id: string, name: string) {
+    if (!confirm(`Delete "${name}" permanently?\n\nThis cannot be undone. Old orders keep their details.`)) return;
+    const res = await fetch(`/api/products/${id}`, { method: "DELETE" });
+    if (res.ok) {
+      setItems((prev) => prev.filter((p) => p.id !== id));
+      setTotal((t) => t - 1);
+    } else {
+      alert("Could not delete. Please try again.");
+    }
+  }
+
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
@@ -107,6 +118,12 @@ export default function AdminProducts() {
                     className="rounded-full bg-gray-100 px-3 py-1.5 text-xs"
                   >
                     {p.isActive ? "Hide" : "Show"}
+                  </button>
+                  <button
+                    onClick={() => remove(p.id, p.name)}
+                    className="rounded-full bg-red-50 px-3 py-1.5 text-xs text-red-700"
+                  >
+                    Delete
                   </button>
                 </div>
               </div>

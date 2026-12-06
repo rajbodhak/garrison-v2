@@ -11,7 +11,19 @@ export const productInput = z.object({
   inStock: z.boolean().default(true),
   isActive: z.boolean().default(true),
 });
-export const productPatch = productInput.partial();
+// For edits: only the fields that were sent are changed. No defaults here, otherwise a small
+// edit like "mark out of stock" could reset the photos, sizes or hidden state.
+export const productPatch = z.object({
+  name: z.string().min(2).max(150).optional(),
+  description: z.string().max(3000).nullable().optional(),
+  price: z.number().int().positive().optional(),
+  mrp: z.number().int().positive().nullable().optional(),
+  categoryId: z.string().min(1).optional(),
+  images: z.array(z.string().url()).max(8).optional(),
+  sizes: z.array(z.string().min(1).max(10)).max(12).optional(),
+  inStock: z.boolean().optional(),
+  isActive: z.boolean().optional(),
+});
 
 export const categoryInput = z.object({
   name: z.string().min(2).max(60),
@@ -35,9 +47,6 @@ export const orderInput = z.object({
     .max(50),
 });
 
-export const orderUpdateInput = z
-  .object({
-    status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]).optional(),
-    paymentStatus: z.enum(["UNPAID", "COD", "PAID"]).optional(),
-  })
-  .refine((d) => d.status || d.paymentStatus, { message: "Nothing to update" });
+export const orderStatusInput = z.object({
+  status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]),
+});

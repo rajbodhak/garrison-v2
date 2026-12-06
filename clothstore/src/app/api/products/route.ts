@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { auth } from "@/auth";
@@ -73,5 +74,7 @@ export async function POST(req: NextRequest) {
   }
 
   const product = await prisma.product.create({ data: { ...data, slug } });
+  revalidatePath("/");
+  revalidatePath("/product/[slug]", "page");
   return NextResponse.json(product, { status: 201 });
 }
