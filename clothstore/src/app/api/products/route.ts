@@ -73,7 +73,7 @@ export async function POST(req: NextRequest) {
     slug += "-" + Date.now().toString(36).slice(-4);
   }
 
-  const product = await prisma.product.create({ data: { ...data, slug } });
+  const product = await prisma.product.create({ data: { ...data, slug, inStock: data.stock > 0 } });
   revalidatePath("/");
   revalidatePath("/product/[slug]", "page");
   return NextResponse.json(product, { status: 201 });

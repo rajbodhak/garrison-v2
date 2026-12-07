@@ -15,7 +15,7 @@ export type ProductData = {
   categoryId: string;
   images: string[];
   sizes: string[];
-  inStock: boolean;
+  stock: number;
 };
 
 const PRESET_SIZES = ["S", "M", "L", "XL", "XXL", "Free"];
@@ -32,7 +32,7 @@ export default function ProductForm({ initial }: { initial?: ProductData }) {
   const [images, setImages] = useState<string[]>(initial?.images ?? []);
   const [sizes, setSizes] = useState<string[]>(initial?.sizes ?? []);
   const [customSize, setCustomSize] = useState("");
-  const [inStock, setInStock] = useState(initial?.inStock ?? true);
+  const [stock, setStock] = useState(initial ? String(initial.stock) : "1");
   const [uploading, setUploading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -85,7 +85,7 @@ export default function ProductForm({ initial }: { initial?: ProductData }) {
       categoryId,
       images,
       sizes,
-      inStock,
+      stock: Math.max(0, Math.floor(Number(stock) || 0)),
     };
     const res = await fetch(initial?.id ? `/api/products/${initial.id}` : "/api/products", {
       method: initial?.id ? "PATCH" : "POST",
@@ -212,10 +212,22 @@ export default function ProductForm({ initial }: { initial?: ProductData }) {
         <textarea className={input} rows={3} value={description ?? ""} onChange={(e) => setDescription(e.target.value)} />
       </div>
 
-      <label className="flex items-center gap-3 text-base">
-        <input type="checkbox" className="h-5 w-5" checked={inStock} onChange={(e) => setInStock(e.target.checked)} />
-        In stock
-      </label>
+      <div>
+        <label className="mb-1 block text-sm font-medium">Quantity in stock</label>
+        <input
+          className={input}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          step={1}
+          value={stock}
+          onChange={(e) => setStock(e.target.value)}
+          required
+        />
+        <p className="mt-1 text-xs text-gray-500">
+          For a one-of-a-kind item keep 1. Use 0 for sold out. It goes down automatically when customers order.
+        </p>
+      </div>
 
       {error && <p className="rounded-lg bg-red-50 p-3 text-sm text-red-700">{error}</p>}
 

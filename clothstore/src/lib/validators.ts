@@ -8,7 +8,7 @@ export const productInput = z.object({
   categoryId: z.string().min(1),
   images: z.array(z.string().url()).max(8).default([]),
   sizes: z.array(z.string().min(1).max(10)).max(12).default([]),
-  inStock: z.boolean().default(true),
+  stock: z.number().int().min(0).max(100000).default(1),
   isActive: z.boolean().default(true),
 });
 // For edits: only the fields that were sent are changed. No defaults here, otherwise a small
@@ -21,7 +21,7 @@ export const productPatch = z.object({
   categoryId: z.string().min(1).optional(),
   images: z.array(z.string().url()).max(8).optional(),
   sizes: z.array(z.string().min(1).max(10)).max(12).optional(),
-  inStock: z.boolean().optional(),
+  stock: z.number().int().min(0).max(100000).optional(),
   isActive: z.boolean().optional(),
 });
 
@@ -47,6 +47,10 @@ export const orderInput = z.object({
     .max(50),
 });
 
-export const orderStatusInput = z.object({
-  status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]),
-});
+// Order progress and payment are separate. Send either one, or both.
+export const orderUpdateInput = z
+  .object({
+    status: z.enum(["CONFIRMED", "DELIVERED", "CANCELLED"]).optional(),
+    paymentStatus: z.enum(["UNPAID", "COD", "PAID"]).optional(),
+  })
+  .refine((d) => d.status || d.paymentStatus, { message: "Nothing to update" });

@@ -38,7 +38,11 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   if (!parsed.success) return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
 
   try {
-    const product = await prisma.product.update({ where: { id }, data: parsed.data });
+    const d = parsed.data;
+    const product = await prisma.product.update({
+      where: { id },
+      data: { ...d, ...(d.stock !== undefined ? { inStock: d.stock > 0 } : {}) },
+    });
     refreshShopPages();
     return NextResponse.json(product);
   } catch {

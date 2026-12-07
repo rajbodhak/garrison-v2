@@ -22,7 +22,7 @@ export default function EditProductPage() {
         categoryId: p.categoryId,
         images: p.images,
         sizes: p.sizes,
-        inStock: p.inStock,
+        stock: p.stock,
       });
     });
   }, [id]);

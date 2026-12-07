@@ -1,9 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { requireUser } from "@/lib/guards";
 import { orderInput } from "@/lib/validators";
 import { orderCode } from "@/lib/utils";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
+
+// Thrown inside the order transaction when there is not enough stock
+class StockError extends Error {
+  product: string;
+  left: number;
+  constructor(product: string, left: number) {
+    super("Not enough stock");
+    this.product = product;
+    this.left = left;
+  }
+}
 
 // Logged-in user's own orders
 export async function GET() {
@@ -19,7 +31,7 @@ export async function GET() {
 }
 
 // Create order (status PENDING) and return the WhatsApp link.
-// Cart lives in the browser; prices are ALWAYS re-read from the DB here.
+// Cart lives in the browser; prices AND stock are always re-checked here on the server.
 export async function POST(req: NextRequest) {
   const g = await requireUser();
   if ("error" in g) return g.error;
@@ -60,7 +72,7 @@ export async function POST(req: NextRequest) {
   for (const it of items) {
     const p = byId.get(it.productId);
     if (!p) return NextResponse.json({ error: "A product in your cart is no longer available" }, { status: 400 });
-    if (!p.inStock) return NextResponse.json({ error: `${p.name} is out of stock` }, { status: 400 });
+    if (p.stock <= 0) return NextResponse.json({ error: `${p.name} is sold out` }, { status: 409 });
     if (p.sizes.length && !p.sizes.includes(it.size)) {
       return NextResponse.json({ error: `Size ${it.size} not available for ${p.name}` }, { status: 400 });
     }
@@ -76,20 +88,52 @@ export async function POST(req: NextRequest) {
 
   const totalAmount = lines.reduce((s, l) => s + l.price * l.qty, 0);
 
-  const order = await prisma.order.create({
-    data: {
-      userId: g.user.id,
-      totalAmount,
-      customerName,
-      customerPhone,
-      note,
-      items: { create: lines },
-    },
-    include: { items: true },
-  });
+  let order;
+  try {
+    // all-or-nothing: take the stock and create the order together
+    order = await prisma.$transaction(async (tx) => {
+      for (const l of lines) {
+        // this only succeeds if enough pieces are still left, even if two people order at once
+        const res = await tx.product.updateMany({
+          where: { id: l.productId, isActive: true, stock: { gte: l.qty } },
+          data: { stock: { decrement: l.qty } },
+        });
+        if (res.count === 0) {
+          const cur = await tx.product.findUnique({ where: { id: l.productId }, select: { stock: true } });
+          throw new StockError(l.name, cur?.stock ?? 0);
+        }
+      }
+      await tx.product.updateMany({ where: { id: { in: ids }, stock: { lte: 0 } }, data: { inStock: false } });
+
+      return tx.order.create({
+        data: {
+          userId: g.user.id,
+          totalAmount,
+          customerName,
+          customerPhone,
+          note,
+          items: { create: lines },
+        },
+        include: { items: true },
+      });
+    });
+  } catch (e) {
+    if (e instanceof StockError) {
+      const msg =
+        e.left <= 0
+          ? `Sorry, ${e.product} was just sold out. Please remove it from your cart.`
+          : `Only ${e.left} of ${e.product} left. Please reduce the quantity.`;
+      return NextResponse.json({ error: msg }, { status: 409 });
+    }
+    throw e;
+  }
 
   // remember phone for next checkout
   await prisma.user.update({ where: { id: g.user.id }, data: { phone: customerPhone } });
+
+  // show the new stock on the shop right away
+  revalidatePath("/");
+  revalidatePath("/product/[slug]", "page");
 
   const code = orderCode(order.number);
   const whatsappUrl = buildWhatsAppUrl(

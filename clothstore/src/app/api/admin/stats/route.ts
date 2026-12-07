@@ -35,7 +35,7 @@ export async function GET() {
       }),
       prisma.user.count({ where: { role: "CUSTOMER" } }),
       prisma.product.count({ where: { isActive: true } }),
-      prisma.product.count({ where: { isActive: true, inStock: false } }),
+      prisma.product.count({ where: { isActive: true, stock: { lte: 0 } } }),
       prisma.product.count({ where: { isActive: false } }),
       prisma.order.findMany({
         where: { status: "PENDING" },

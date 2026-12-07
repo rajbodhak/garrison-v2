@@ -94,6 +94,7 @@ model Product {
   name        String
   slug        String   @unique
   description String?  @db.Text
+  stock       Int      @default(1)
   price       Int
   mrp         Int?
   images      String[]

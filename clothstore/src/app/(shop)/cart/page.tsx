@@ -130,6 +130,9 @@ export default function CartPage() {
               </Link>
               <p className="text-sm text-soft">Size: {i.size}</p>
               <p className="mt-1">₹{i.price.toLocaleString("en-IN")}</p>
+              {i.stock !== undefined && i.qty >= Math.min(20, i.stock) && (
+                <p className="text-xs text-accent">Only {i.stock} available</p>
+              )}
               <div className="mt-2 flex items-center gap-2">
                 <button
                   onClick={() => setQty(i.productId, i.size, i.qty - 1)}

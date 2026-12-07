@@ -11,7 +11,7 @@ type P = {
   price: number;
   image: string | null;
   sizes: string[];
-  inStock: boolean;
+  stock: number; // pieces available
 };
 
 export default function AddToCart({ product }: { product: P }) {
@@ -21,10 +21,12 @@ export default function AddToCart({ product }: { product: P }) {
   const [error, setError] = useState("");
   const [added, setAdded] = useState(false);
 
-  if (!product.inStock) {
+  const maxQty = Math.min(20, product.stock);
+
+  if (product.stock <= 0) {
     return (
       <button disabled className="h-12 w-full rounded-lg bg-line text-soft">
-        Out of stock
+        Sold out
       </button>
     );
   }
@@ -40,6 +42,7 @@ export default function AddToCart({ product }: { product: P }) {
         price: product.price,
         image: product.image,
         size: size || "Free",
+        stock: product.stock,
       },
       qty
     );
@@ -48,6 +51,12 @@ export default function AddToCart({ product }: { product: P }) {
 
   return (
     <div className="space-y-5">
+      {product.stock <= 5 && (
+        <p className="text-sm font-medium text-accent">
+          {product.stock === 1 ? "Only 1 piece left" : `Only ${product.stock} pieces left`}
+        </p>
+      )}
+
       {product.sizes.length > 0 && (
         <div>
           <p className="mb-2 text-sm font-medium">Size</p>
@@ -71,16 +80,28 @@ export default function AddToCart({ product }: { product: P }) {
         </div>
       )}
 
-      <div className="flex items-center gap-3">
-        <p className="text-sm font-medium">Quantity</p>
-        <button onClick={() => setQty(Math.max(1, qty - 1))} className="h-11 w-11 rounded-lg border border-line bg-surface" aria-label="Less">
-          −
-        </button>
-        <span className="w-6 text-center">{qty}</span>
-        <button onClick={() => setQty(Math.min(20, qty + 1))} className="h-11 w-11 rounded-lg border border-line bg-surface" aria-label="More">
-          +
-        </button>
-      </div>
+      {/* a single piece needs no quantity picker */}
+      {maxQty > 1 && (
+        <div className="flex items-center gap-3">
+          <p className="text-sm font-medium">Quantity</p>
+          <button
+            onClick={() => setQty(Math.max(1, qty - 1))}
+            className="h-11 w-11 rounded-lg border border-line bg-surface"
+            aria-label="Less"
+          >
+            −
+          </button>
+          <span className="w-6 text-center">{qty}</span>
+          <button
+            onClick={() => setQty(Math.min(maxQty, qty + 1))}
+            disabled={qty >= maxQty}
+            className="h-11 w-11 rounded-lg border border-line bg-surface disabled:opacity-40"
+            aria-label="More"
+          >
+            +
+          </button>
+        </div>
+      )}
 
       {/* Sticky bottom bar on phones, normal button on larger screens */}
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0">

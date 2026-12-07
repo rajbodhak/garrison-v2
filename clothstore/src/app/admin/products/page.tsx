@@ -8,7 +8,7 @@ type Product = {
   name: string;
   price: number;
   images: string[];
-  inStock: boolean;
+  stock: number;
   isActive: boolean;
   category: { name: string };
 };
@@ -36,7 +36,7 @@ export default function AdminProducts() {
     return () => clearTimeout(t);
   }, [q, page]);
 
-  async function patch(id: string, body: { inStock?: boolean; isActive?: boolean }) {
+  async function patch(id: string, body: { stock?: number; isActive?: boolean }) {
     const res = await fetch(`/api/products/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -102,14 +102,23 @@ export default function AdminProducts() {
                   {!p.isActive && " · Hidden"}
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button
-                    onClick={() => patch(p.id, { inStock: !p.inStock })}
-                    className={`rounded-full px-3 py-1.5 text-xs ${
-                      p.inStock ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                  <div
+                    className={`flex items-center rounded-full text-xs ${
+                      p.stock > 0 ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
                     }`}
                   >
-                    {p.inStock ? "In stock" : "Out of stock"}
-                  </button>
+                    <button
+                      onClick={() => p.stock > 0 && patch(p.id, { stock: p.stock - 1 })}
+                      className="h-9 w-9"
+                      aria-label="Decrease stock"
+                    >
+                      −
+                    </button>
+                    <span className="min-w-20 text-center">{p.stock > 0 ? `${p.stock} in stock` : "Sold out"}</span>
+                    <button onClick={() => patch(p.id, { stock: p.stock + 1 })} className="h-9 w-9" aria-label="Increase stock">
+                      +
+                    </button>
+                  </div>
                   <Link href={`/admin/products/${p.id}`} className="rounded-full bg-gray-100 px-3 py-1.5 text-xs">
                     Edit
                   </Link>

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import type { OrderStatus, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/guards";
@@ -13,6 +14,7 @@ const ALLOWED: Record<OrderStatus, OrderStatus[]> = {
 };
 
 // Admin: update order status and/or payment status.
+// Cancelling an order puts its items back into stock.
 // Body examples:
 //   { "status": "CONFIRMED" }
 //   { "paymentStatus": "COD" }          (UNPAID | COD | PAID)
@@ -51,6 +53,28 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     data.paidAt = paymentStatus === "PAID" ? new Date() : null;
   }
 
-  const updated = await prisma.order.update({ where: { id }, data });
+  const updated = await prisma.$transaction(async (tx) => {
+    const u = await tx.order.update({ where: { id }, data });
+
+    if (status === "CANCELLED") {
+      // give the pieces back (products that were deleted have no link, so they are skipped)
+      const items = await tx.orderItem.findMany({
+        where: { orderId: id, productId: { not: null } },
+        select: { productId: true, qty: true },
+      });
+      for (const it of items) {
+        await tx.product.updateMany({
+          where: { id: it.productId! },
+          data: { stock: { increment: it.qty }, inStock: true },
+        });
+      }
+    }
+    return u;
+  });
+
+  if (status === "CANCELLED") {
+    revalidatePath("/");
+    revalidatePath("/product/[slug]", "page");
+  }
   return NextResponse.json(updated);
 }
