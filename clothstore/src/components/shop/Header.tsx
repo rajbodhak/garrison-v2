@@ -104,17 +104,16 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-20 border-b border-white/10 bg-black text-paper">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-1 px-2 md:px-4">
-          {/* phone: menu button on the left, and an empty spacer so the name stays centred */}
+          {/* phone: menu button, with the shop name right next to it */}
           <button className={`${iconBtn} md:hidden`} aria-label="Open menu" onClick={() => setDrawerOpen(true)}>
             <svg {...svg}>
               <path d="M4 7h16M4 12h16M4 17h16" />
             </svg>
           </button>
-          <span className="w-11 flex-none md:hidden" aria-hidden />
 
           <Link
             href="/"
-            className="min-w-0 flex-1 truncate text-center font-heading text-xl font-semibold md:flex-none md:text-left md:text-2xl"
+            className="min-w-0 flex-1 truncate text-left font-heading text-xl font-semibold md:flex-none md:text-2xl"
           >
             {shop.name}
           </Link>
