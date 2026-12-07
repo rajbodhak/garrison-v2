@@ -5,9 +5,6 @@ import { shop } from "@/lib/shop";
 import { markRevealed } from "@/lib/reveal";
 import SunEmblem from "./SunEmblem";
 
-// This flag lives in the page's memory:
-//  - it starts as false on the first visit AND after every hard refresh, so the loader plays
-//  - it becomes true afterwards, so moving between pages inside the site does NOT replay it
 let hasPreloadedThisLoad = false;
 
 const MIN_MS = 1800; // shortest time the loader stays
@@ -80,14 +77,14 @@ export default function Preloader() {
   return (
     <div
       aria-hidden
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-black text-paper"
+      className="fixed left-0 top-0 z-[100] flex h-dvh w-full flex-col items-center justify-center gap-6 bg-black px-4 text-center text-paper"
       style={{
         transform: phase === "exit" ? "translateY(-100%)" : "translateY(0)",
         transition: `transform ${EXIT_MS}ms cubic-bezier(0.76, 0, 0.24, 1)`,
       }}
     >
       {/* the emblem's artwork sits in the middle of a wide box, so the box is wider than it is tall */}
-      <SunEmblem className="w-44 md:w-60" spinDuration={1.4} />
+      <SunEmblem className="aspect-[666/375] w-44 shrink-0 md:w-60" spinDuration={1.4} />
 
       <span className="font-heading text-2xl uppercase md:text-3xl [animation:pre-word_1s_ease-out_both]">
         {shop.name}

@@ -35,14 +35,17 @@ body {
     transform: rotate(360deg);
   }
 }
+/* the left padding equals the letter spacing, so the text stays exactly centred while it spreads */
 @keyframes pre-word {
   from {
     opacity: 0;
     letter-spacing: 0.6em;
+    padding-left: 0.6em;
   }
   to {
     opacity: 1;
     letter-spacing: 0.2em;
+    padding-left: 0.2em;
   }
 }
 @keyframes pre-bar {
