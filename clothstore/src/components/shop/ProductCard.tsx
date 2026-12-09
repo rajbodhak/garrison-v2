@@ -28,7 +28,7 @@ export default function ProductCard({ product: p }: { product: CardProduct }) {
         {off > 0 && (
           <span className="absolute left-2 top-2 rounded bg-accent px-2 py-1 text-xs text-white">{off}% off</span>
         )}
-        {p.stock > 0 && p.stock <= 3 && (
+        {p.stock > 1 && p.stock <= 3 && (
           <span className="absolute right-2 top-2 rounded bg-black px-2 py-1 text-xs text-white">
             Only {p.stock} left
           </span>

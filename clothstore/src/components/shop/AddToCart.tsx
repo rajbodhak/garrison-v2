@@ -53,7 +53,7 @@ export default function AddToCart({ product }: { product: P }) {
     <div className="space-y-5">
       {product.stock <= 5 && (
         <p className="text-sm font-medium text-accent">
-          {product.stock === 1 ? "Only 1 piece left" : `Only ${product.stock} pieces left`}
+          {product.stock === 1 ? "One-of-a-kind piece" : `Only ${product.stock} pieces left`}
         </p>
       )}
 
