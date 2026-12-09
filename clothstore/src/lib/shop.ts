@@ -1,4 +1,5 @@
 export const shop = {
+  shortName: "Garrison Fashion",
   name: "Garrison Fashion Merchant",
   tagline: "Clothing for the whole family",
   whatsapp: "918967044668",

@@ -115,7 +115,7 @@ export default function Header() {
             href="/"
             className="min-w-0 flex-1 truncate text-left font-heading text-xl font-semibold md:flex-none md:text-2xl"
           >
-            Garrison Fashion
+            {shop.shortName}
           </Link>
 
           {/* desktop: links in the bar */}
@@ -212,7 +212,7 @@ export default function Header() {
         }`}
       >
         <div className="flex h-14 flex-none items-center justify-between border-b border-line pl-5 pr-2">
-          <span className="truncate font-heading text-xl font-semibold">Garrison Fashion</span>
+          <span className="truncate font-heading text-xl font-semibold">{shop.shortName}</span>
           <button className="flex h-11 w-11 items-center justify-center rounded-full" aria-label="Close menu" onClick={() => setDrawerOpen(false)}>
             <svg {...svg}>
               <path d="M6 6l12 12M18 6 6 18" />
