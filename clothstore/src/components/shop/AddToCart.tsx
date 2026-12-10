@@ -53,7 +53,7 @@ export default function AddToCart({ product }: { product: P }) {
     <div className="space-y-5">
       {product.stock <= 5 && (
         <p className="text-sm font-medium text-accent">
-          {product.stock === 1 ? "One-of-a-kind piece" : `Only ${product.stock} pieces left`}
+          {product.stock === 1 ? "Only 1 piece left" : `Only ${product.stock} pieces left`}
         </p>
       )}
 
@@ -103,8 +103,8 @@ export default function AddToCart({ product }: { product: P }) {
         </div>
       )}
 
-      {/* Sticky bottom bar on phones, normal button on larger screens */}
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:static md:border-0 md:bg-transparent md:p-0">
+      {/* The button sits right in the product details, below the options */}
+      <div>
         {error && <p className="mb-2 text-sm text-accent">{error}</p>}
         {added && (
           <p className="mb-2 text-sm">

@@ -34,7 +34,7 @@ export default async function ProductPage({ params }: Props) {
   const off = p.mrp && p.mrp > p.price ? Math.round(((p.mrp - p.price) / p.mrp) * 100) : 0;
 
   return (
-    <div className="pb-24 md:pb-0">
+    <div>
       <p className="mb-4 text-sm text-soft">
         {parent && (
           <>
