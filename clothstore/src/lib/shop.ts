@@ -14,7 +14,8 @@ export const shop = {
   women: "/categories/women-category-tile.webp",
   kids: "/categories/kids-category-tile.webp",
 } as Record<string, string>,
-  
+  heroHide: ["women-panty", "women-slips", "men-underwear"] as string[],
+  heroOnlyWithProducts: false,
 };
 
 

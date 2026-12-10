@@ -21,9 +21,11 @@ export default async function HomePage() {
 
   // Hero rows: Men / Women / Kids, each with its sub-category names
   // (only ones that have products; if none have yet, show all of them)
+  const hidden = new Set(shop.heroHide); // sub-categories kept out of the banner
   const rows: HeroRow[] = cats.map((c) => {
-    const withProducts = c.children.filter((s) => s._count.products > 0);
-    const list = withProducts.length > 0 ? withProducts : c.children;
+    const visible = c.children.filter((s) => !hidden.has(s.slug));
+    const withProducts = visible.filter((s) => s._count.products > 0);
+    const list = shop.heroOnlyWithProducts && withProducts.length > 0 ? withProducts : visible;
     return { name: c.name, slug: c.slug, subs: list.map((s) => s.name) };
   });
 
@@ -34,7 +36,7 @@ export default async function HomePage() {
         where: {
           isActive: true,
           images: { isEmpty: false },
-          categoryId: { in: [c.id, ...c.children.map((x) => x.id)] },
+          categoryId: { in: [c.id, ...c.children.filter((x) => !hidden.has(x.slug)).map((x) => x.id)] },
         },
         orderBy: { createdAt: "desc" },
         select: { id: true, name: true, images: true },
